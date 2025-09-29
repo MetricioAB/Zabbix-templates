@@ -1,0 +1,77 @@
+zabbix_export:
+  version: '7.4'
+  template_groups:
+    - uuid: a35ba778257645df87692211e9cd718e
+      name: Templates/Metricio
+  templates:
+    - uuid: 3850b694ce18413b8af96e99f4264a93
+      template: 'Bredbandskollen by Zabbix Agent'
+      name: 'Bredbandskollen by Zabbix Agent'
+      groups:
+        - name: Templates/Metricio
+      items:
+        - uuid: f5c2da0cc8b44df5b3342dc9abe1913a
+          name: 'Download Speed'
+          type: DEPENDENT
+          key: bbk.downloadSpeed
+          value_type: FLOAT
+          units: '!Mbit/s'
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '([0-9\.]+)\s([0-9\.]+)\s([0-9\.]+)'
+                - \2
+          master_item:
+            key: 'log[{$BBK.LOGPATH},,,,skip]'
+          tags:
+            - tag: scope
+              value: bredbandskollen
+        - uuid: a1c0411cc45d4d98ad681435c975be22
+          name: Latency
+          type: DEPENDENT
+          key: bbk.latency
+          value_type: FLOAT
+          units: ms
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '([0-9\.]+)\s([0-9\.]+)\s([0-9\.]+)'
+                - \1
+          master_item:
+            key: 'log[{$BBK.LOGPATH},,,,skip]'
+          tags:
+            - tag: scope
+              value: bredbandskollen
+        - uuid: b243c6622f24432989e770721d7587b2
+          name: 'Upload Speed'
+          type: DEPENDENT
+          key: bbk.uploadSpeed
+          value_type: FLOAT
+          units: '!Mbit/s'
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '([0-9\.]+)\s([0-9\.]+)\s([0-9\.]+)'
+                - \3
+          master_item:
+            key: 'log[{$BBK.LOGPATH},,,,skip]'
+          tags:
+            - tag: scope
+              value: bredbandskollen
+        - uuid: bf20e07130ac490ca2c083956f2946bc
+          name: 'Get Bredbandskollen statistics'
+          type: ZABBIX_ACTIVE
+          key: 'log[{$BBK.LOGPATH},,,,skip]'
+          delay: 2s
+          history: '0'
+          value_type: LOG
+          tags:
+            - tag: scope
+              value: bredbandskollen
+      tags:
+        - tag: class
+          value: network
+      macros:
+        - macro: '{$BBK.LOGPATH}'
+          value: /var/log/bbk/bbk.log
+          description: 'path of the logfile from bbk script'
